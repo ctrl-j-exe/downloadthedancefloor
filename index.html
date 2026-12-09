@@ -827,7 +827,10 @@
       avail = head.getBoundingClientRect().width;
       const cap = Math.max(48, Math.min(innerHeight * .25, avail * .3));
       restW = lines.map((l, li) => {
-        for (let w = 50; w <= 150; w += 2) if (avail / widthAt(li, w) * 100 <= cap) return w;
+        for (let w = 50; w <= 150; w += 5) {
+          l.style.fontStretch = w + "%"; l.style.fontSize = "100px";
+          if (avail / l.getBoundingClientRect().width * 100 <= cap) return w;
+        }
         return 150;
       });
       head.style.height = "";
@@ -835,10 +838,12 @@
       head.style.height = head.getBoundingClientRect().height + "px";
     }
     function applyStretch(extra) {
+      // measure the real rendered line so the fit is exact whatever font is loaded
       lines.forEach((l, li) => {
         const w = Math.min(150, restW[li] + extra);
         l.style.fontStretch = w + "%";
-        l.style.fontSize = (avail / widthAt(li, w) * 100 * .995) + "px";
+        l.style.fontSize = "100px";
+        l.style.fontSize = (avail / l.getBoundingClientRect().width * 100 * .99) + "px";
       });
     }
 
@@ -1060,7 +1065,12 @@
     let ro; addEventListener("resize", () => { clearTimeout(ro); ro = setTimeout(layout, 120); });
     let booted = false;
     const go = () => { if (booted) return; booted = true; measure(); layout(); boot(); requestAnimationFrame(frame); };
-    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(go); setTimeout(go, 1500); } else go();
+    if (document.fonts && document.fonts.load) {
+      Promise.all([document.fonts.load('900 100px "Anybody"'), document.fonts.ready]).then(go, go);
+      setTimeout(go, 1800);
+      // refit whenever a web font finishes loading late
+      document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", () => { measure(); layout(); });
+    } else go();
     addEventListener("load", () => { placeCues(); });
   })();
   </script>
