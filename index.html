@@ -230,7 +230,11 @@
       position: absolute; inset: 0;
       color: var(--ink);
       clip-path: inset(0 calc(100% - var(--p, 100%)) 0 0);
+      transition: opacity .5s ease;
     }
+    /* while the track plays: see-through headline that flashes on every kick */
+    .hero.is-playing .line .fill { opacity: calc(.1 + var(--kick, 0) * .9); transition: opacity .05s linear; }
+    .hero.is-playing .line .ghost { -webkit-text-stroke: 1.5px rgba(236,235,230,.75); }
     .line .fill::after {
       /* the download "write head" */
       content: "";
@@ -968,9 +972,9 @@
       if (audio.readyState >= 1) go(); else { audio.addEventListener("loadedmetadata", go, { once: true }); audio.load(); }
     }
     function stopBeat() { audio.pause(); }
-    audio.addEventListener("playing", () => { beatOn = true; setBtn("on"); });
-    audio.addEventListener("pause", () => { beatOn = false; setBtn("off"); });
-    audio.addEventListener("error", () => { beatOn = false; setBtn("error"); });
+    audio.addEventListener("playing", () => { beatOn = true; setBtn("on"); if (!reduce) hero.classList.add("is-playing"); });
+    audio.addEventListener("pause", () => { beatOn = false; setBtn("off"); hero.classList.remove("is-playing"); });
+    audio.addEventListener("error", () => { beatOn = false; setBtn("error"); hero.classList.remove("is-playing"); });
     beatBtn.addEventListener("click", () => beatOn ? stopBeat() : startBeat());
     document.addEventListener("visibilitychange", () => { if (document.hidden && beatOn) stopBeat(); });
 
