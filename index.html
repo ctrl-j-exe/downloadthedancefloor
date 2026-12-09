@@ -522,10 +522,10 @@
     </div>
     <div class="readout" aria-hidden="true">
       <span class="now" id="now-cue"><i>A</i><span>Listen</span></span>
-      <span class="bpm"><b>132</b> BPM</span>
+      <span class="bpm"><b>136</b> BPM</span>
     </div>
-    <button class="beat-btn" id="beat-btn" type="button" aria-pressed="false" aria-label="Play the 132 BPM beat">
-      <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">Play the beat</span>
+    <button class="beat-btn" id="beat-btn" type="button" aria-pressed="false" aria-label="Play a CTRL + J track">
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">Play the track</span>
     </button>
   </header>
 
@@ -674,27 +674,15 @@
     const $ = (s, r = document) => r.querySelector(s);
     const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-    /* ── A procedural 2-step "track": 3 frequency bands ── */
-    function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-    const rand = rng(132);
-    const SPB = 16, BARS = 64, SPBAR = SPB * 4, N = BARS * SPBAR;
-    const low = new Float32Array(N), mid = new Float32Array(N), high = new Float32Array(N);
-    let nm = 0, nh = 0;
-    for (let i = 0; i < N; i++) {
-      const bar = Math.floor(i / SPBAR), beat = (i % SPBAR) / SPB, phrase = bar % 16;
-      const intro = bar < 8;
-      const breakdown = !intro && phrase >= 8 && phrase < 12;
-      const build = !intro && phrase >= 12;
-      const env = (hits, decay) => hits.reduce((v, h) => beat >= h ? Math.max(v, Math.exp(-(beat - h) * decay)) : v, 0);
-      const kicks = breakdown ? [] : build ? [0, 2] : [0, 2.5];          // 2-step kick
-      const snares = breakdown ? [] : [1, 3];
-      const hats = [.5, 1.5, 2.5, 3.5, ...(build || !intro ? [.75, 1.75, 2.75, 3.75] : [])];
-      nm += (rand() - nm) * .08; nh += (rand() - nh) * .5;
-      const energy = intro ? .6 : breakdown ? .55 : build ? .6 + (phrase - 12) * .1 : 1;
-      low[i]  = Math.min(1, (breakdown ? .18 : .32) + env(kicks, 5) * .68 * energy + nm * .12);
-      mid[i]  = Math.min(1, (breakdown ? .3 : .14) + env(snares, 7) * .55 * energy + nm * .22);
-      high[i] = Math.min(1, .08 + env(hats, 14) * .45 * energy + nh * .18);
-    }
+    /* ── The track: CTRL + J "UKG 1st Track v2", 3-band waveform measured from the audio ── */
+    const TRACK = { bpm: 136, spb: 8, offset: 0.047, low: "ihghjjieikkihlmljhjllihjkfhhffgfklihilllighlllighikkhggikkiihkkjinjgiikmmmghhiijihfgglmljkjhijlmmmmiiilmlhiiklkhghklkhhimnkhijnnnpjfsrhjejkkihlmljhjllihjkehhffgfkljiilmlighllljgiikihggipkrpoqlinmjghikmmkghhjijiefgimmmjljhijlmlmmihjmmlhiikkkgggllkoopsqqmijnonojfsrhjejkkhgmmljhklkihjkfhhefgflkihhlmkighllljghikjhggikkiihkkinlkhhjkmmkghhiijiefgilmljljiijmnmmliiilmlhiiklkhhqooololmmkiijonoigghjjifjkkhhmmmhhllkhhkhfhhefgekkihhllkpmportrjhikjgggikkiihkkioljghjkmnkghhiiiheghjlmlqrlppssmmmkiiimmnnorsqqhghllkihimmkhilnom6548965576476756877567878987776557567a668668876778787666988888788877b98798788767787787878788989556668887a8778897889aaababccbcbcbhzvmjjjhfvqokjlmlykslkhhkwvolefgexxpkjllkvumkllhhzxvngggjwyhnhkkizvwfijlmuvsiiiijwypoimmlkxtiiimntzqshimmnxwkkljhrxssjghjnwwjilnnmzvnjjjhftpolilmlxjslkhhkwvoldggevxokjllkvumlkkhhwuqngggjwyhmhkkjzuvghjlmuvsihhijyxpoilmksxriijmmzyspiklmoxxkkljgrystjghjnwviilnomzvmjkjgfupokjmmlyjsljhhkwvoldggewwokillkvumlllhhxuqngggjxygmhkkjzwwgijlmuwsihiiixwpoimmksxtiikmnyuspikmmowxkkkjgrwqtjhhjnxviilnnmzvmijjgnupogimmlyjslkhhkwvoldggixxikjllkvumlllhhzxrmgggjwxfmhkkhzwsghjlmvwrghijjyxqlimmktxtijknnzvtpjklmxwxklljfqysrjhjjnxoiiloom435243435342436242536341524242515242416241515141516151617252626252627262527262527262726262727373648365756575668676775677879867bb68696968686a686a4868693b695a4969awsohdbaatqmdefffwqjecccbwtoebceftslebbactqohdddcwxohcddcqpnhbadewqphddddrsniaabdvwpkdcddsspiddddpwqlbfedkuthdfcbnwslfcfcfwrledcebuskfddddqpjecccetsldccbbsqlf9abbusngbbcbupofabccvumgcbcbrqqfcdecqtqhcbdcsrljcdectsqhbccbsurhcecfwwrieceetuqjddcfrxmidddcnsrlbeedfwrohbbagurmcdedevqjgccccuuobbdffssleaaaatnphcbbbusndcdcarpmgbbcexrngdeddtsniabcdxwnkdccbuunfdcefwxmmbfcdtvqjdcfdmvrjbdcdptplfcddlwrlebbahqrkfddddvrlebcddtpmcccccutmgccdcxpkgbccdvsnfbabbuqqfbcbbvupfccdcwrmiaabdtrnhdeccsuojbedcsusgcdbesuolecfdquqiddcenvmpeecdpzvmijjgnupogkmmlyjslkhhkwvoleggixxkkjlmjvumllkhhzvrmgggjwxfmhkkhzwsgijlmuvsghiijywpikmmksxniiknmzvspikmmxvwkkkjfrxsrjhhjowpiilnnuzunijjgntpngkmmsxjslkhilwvoheggnwxkkjmljvumllkgixurmgghjxtfmikkhzvshijlmvvsghiijxwpilmmkvwnhiknmzutpikmlxvvklligzytrihhjtxoiimnnuzvmjjjgstoogkmmsyosljhilwvoheggnwwkkllllvumllkgjxuqmfghjyufmikkhzwohiklmvwsghiiixvpikmmkxwkhiknmyuspikmmwxskkkigwwtrihhjswoiimnnvzsmjjjftunogkmmtypsljhilwvoheggnxxkkkllmvumllkgjzvrmfghjxvmljkkhzwohjjlmvwsgiiiizwpikmmkxvihjkmmzvtphkmmxxskkligywtrihhksxoiimnnf10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", mid: "fbttedbcsfcbeeiikdchecllujcfibeep9ohhbcavmeafcaihacoedd9wlachdc9raalde8dqrcchacjnccjdcdivs9cgdabjc8tecbcuodcgf9klgcgdccdmuaccfbchxnnlkigdwmhjmnkesohjmjkhzpkjjigfrfsqmokguidcfihmllnogfdbzyvmqjh9n9bmgjhezqddijehqmgneghlwqgkojegmjgpolkkrpccijgmoklifwrotxokkgadvvromkjgevfcbnhlgulkhdckiyiefqfhfqfrmfdeauoebfjhiiefijifdxoniklffqfemmgfdqlccgfehmlkqccditpffhgehqmfpffcbqrhjhnfmxwnpjwrizuhfloihimingliditljglfkhmfjmolmkzhdiiingoksndbcbzvpnogijiaeihlhawodcjlecslenjedjuohimgflmjjrkkjnzzmloojinlknfbfizzsmjjfonbchbcdcvs9cefbcjb56aa96cb85loi57nffc7689dbbba877865fhd98b85kng55nlhc976frxke5566676hfh97cd6nond6kimjhfca9dcdeib98b88hcbaib8llm88jliib99dfphkk877nkbcdfcbnsebefdqqjdedfcdoufdfgcejo9bdebc8sidbfaddnacadcdbshbcdcabrbcefhedxofceaqqmhhcolgasjadffedneddpkfdvkdadfddrpljkjggurbcnulgmkcdgfhctvgcdhdmqplgmqhdmtdeijkhnrjhkrnd9vgebllhgtqhcgdfbyiedppjdqffdeecctigedjrhnefcihhdvjmkkijinhghjkefsheafhfdlgeedddcrreghjfhnhccghiczwodefdnplgemokemtcdjkjgqoeefnhgfyddcfffhvmiekjfduecdvmjcqaeeehbdyhcdgeqcqhhdnkgcrjacilgeliffjihduhdaihcfmlhegggctlbdklkfngbcgfbbqmfbefdnpjdefcddotcefhceol9dfdcbludacf8dolac8edcbubacdcabr9cdeccdrdccdarcndecddd8rcbccafblabdfbdbshcagccdlddbfddbricccagbl9877676b98686988696a786979787a69898d89a8b9a9a8a8a8b9b7d4a3c3b3a3c5d3f3d3b4c4e4c4d4f4d4e5d3e4e5f4h5f5k6i7g8h6e8e7h8h8g8i9fahakbnejcmcqdlbocqencoencnbndpelfldqdkemmfeegdfqwfeehgnqrgeehfdmufdfgggindefhfdhuehhleegpgechgigsgfejfddrffehkmexrihdepnqmhgpoifvjfeikjgphifjohfvkffijiexqlhljkkuohfpzkklkhiiglitphdgiepqsjjsqkhnqeeelmgnmhkgmkhfvgfhjjieunignlhgtnkepnlhrjhgjeigujiijipgqjhijiifrsikimiepigfgljjsnnikjjkpjkhkhldrmfhejffmkdfghffzwkfgefmothgsnmhqsedhlkgmpggkoofkwfffggfktrkhllmfuifhxtmgrhffgiefwjhhkgphvnghoqjftjfflnjholiglihfwmediihgtokghhhdvqfenrkkpkghglneyuiinpnqrpkennlhxqknjiihqphgmsonptfffollqpoojiffgwmqmjfigkfffimffwnfenmrexnhflgjgvqilojnhqknioorgtifekmmhooliigjkxljhjgdgngbcffabqkfbefdnpidefcddrtbehfdeol9dfbbcltdace9dolacaddcdubccdcabq9cefhcdxidcebqcmhecnjfascdcffeancddqledvfc8ffderplijhhgulccnuiemhddghebvlgbehdmqmhgpqhftobeikjgrjegkiidwsdafhigpnnidgfbntjdjorimqfefdbcdtdcdhhrdkhgeeec9thgeejebnhdfhffcsnjikjhikejfhjhasjacgffdnhccgihczpidefgnpjgeloieuobfjjigrieehnhgvydbcfdfqvmiijhepuedfvjeoqafeehbgyfcdgeqbqhhdnkgbrdccilgblfffjfhdufd9igefmifeffgatlbdkkkfngbcgeabqgdbffgnqddefcddtlbfhedeocadfaccuqdaec9dolbcdddcuq9cdcc8oq9ddcachracceaqjlddccdcasbccd8calaccdbcbsecafbcdjaebddd9scacdbccj65544437433343363333322433222213222211132121111221111111111111011100110110000100100000000000000000000000000000000000000000000000", high: "48iimb11na14sdgi31jisemlmc10nf2262gjne21oe20pg2j421lpl32me20mm32921npi31lh30ml3i721lom3nkh40ql32831jjl61mi60pt5ic21jnq72or80oq92758jimd31qc4kscge98mpodnekd65ne3mfaljoe86qc1tqmci8aeiuj39oh65tk22735kola2op52pn4hca6lsp6lkj5aqs5mggalpn55ni71spbkf76onn6dkka5pp92788lgn924l90enagf43monclekf21pb43d5ojod42qe42ufcg86hitl88qk34sg66755mmi31oh30nm4g843non3lkg42ps42a84jll52pi72oo5fb76qmlb5tl83ss9599bipqa2al96nmaingarmrbnfme1qogc797okkd2bob65ogch42jjsj62od31ph43ca6iqm64li6boignhc7nqn6jjg33qraab76pok6dri95nm3gc21lnm53qi50or43lmmhebecba98bb75598888555b9887ce6855989cc685aa845aaaa875kc7775556965b8icaa85799668a89ba578a88a9ca7766b8jcfc7b9876d9baba8km98877778219tyf8mc59srgl640goqh9mf7ahte987197tea7l8a7sfi961g8tf88laa7uj9a72cbwm9ane7cvnijbcifyqaahd3awqc9fdbbzsc9hf4bwrfgb9agvod9njabysha736cuxf9nj7cwudhccciwvg9he9bkvjaddecfwg9ahac8tkhac5gbuf78kib7vj99b5b8vjaafaabvljd87icvpabhd4cxl9a855duob9jc2bxshg84eixpb7he4axoda745cwrfalj7cusfi9c9ivwgbif5auwg8efdbjye9hf9baygg8b7g9ve8boab6zib974caxka9mcc8wlhcfciayj8chb6cupc9eeacvpa8hc2cuuhfa6gftmc8ki7buqc8710busgagf4bvrgi720huqfaid4bvxe8831bpwfajfabmueh841i8ug88iaa6wf9872c7wga9f8b7vgib72j8xj8ahcbawk89926bvn89hb5aulid73gdvma9he5auoballmhdc98a988776576876676558856557656686668565857784858585858595858575b68696a587878789a7b7989aa7b8b9b9a998b9b9dbd9fbbagbbcbaecccedgdeedeffdcdffhcfddddggfhhfefiegfdb9atzcamg9cssgl887isugblgaervgc987carfcdobbauelb9agdvhbaoac9wjcb89ecvnabqgccunmeedjkvpbbjc8bvpfbgecdztcbge7dzshgdbgiwseemncczued988fuwfbnkbdwteiggeiwvecigbdkwicegfdgwiciiad9vhgbdajbvfbblkdazjcab9cavhabkcbdxljdcbhezoddkf9expba9aabwnhdji8dvqfga9fiwpdejh9dxofbbb8ewpicnnbdxufkafekuugbig8dvwjbfihekzedigadezghbcagbyhcdnde9zicba9gbyiaaneebvphcedhczlaejcbdvpfdfgcetsbbieadvuhdd9ihureakiafuqdbb8aetskdvj9dwsgkcabivvgclicdvwgcpgffrvgdkjceqyhncdagexiccnadbvhbaa8ddwibblaeaxjjdbciazmbchcffwmliheddxobali8dyvhjb9mdvnbhijadvpea810bwobahe4cupdh720hype9ge4butd9821bsue9hd5csueh631gnxe8jeab8ue8874c9xk98oab6xgkacai8zlb8iaa8ykc9gecazl9ajc5bylgda7hgzl8and8bzqba727dvndbmk5curdjcdaizpgage4awugaee9dwxe9id4bvthhc95hwue8mkiamwe9864c9wf99h8d6wfhac6h8we8ahab7ug8a86bavibdhcacwmhb65gdwla9jb3btna9727cxpeali5btqej9cfixrdbid3axqe8fgdcxsfajf4bzrgga97gwweajmaaozeb736dlvgafl9c6vijbeci8zla9h9b8via9dec8vg98iab7wmiaa6hbvl79ki6bvo9a713bvl9ahe2cuqeh71fhxoa9gf4burba821btpf8ge4btseh621guwe8jd5btwf9731bpwgafg7bkugj740i7wga7iab6wg8881b7wi98jab7uhh960i9vl78gc99wn8allleda979886654455544333333322212222211121111111111111101100000000000000000000000000000000000000000000000000000000000000000000000" };
+    const SPB = TRACK.spb, SPBAR = SPB * 4;
+    const decode = str => Float32Array.from(str, ch => parseInt(ch, 36) / 35);
+    const low = decode(TRACK.low), mid = decode(TRACK.mid), high = decode(TRACK.high);
+    const N = low.length;
+    const samplesPerSec = TRACK.bpm / 60 * SPB;
+    const gridOffset = TRACK.offset * samplesPerSec;   // first beat, in waveform samples
+    const at = (arr, s) => { const i = Math.floor(s), f = s - i, a = arr[((i % N) + N) % N], b = arr[(((i + 1) % N) + N) % N]; return a + (b - a) * f; };
 
     function fitCanvas(c) {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -765,7 +753,7 @@
     const hero = $("#hero"), wc = $("#wave-canvas");
     let wctx, WW, WH, wdpr;
     function sizeWave() { wdpr = fitCanvas(wc); wctx = wc.getContext("2d"); WW = wc.width; WH = wc.height; }
-    let playPos = SPBAR * 16 + SPB;  // start just inside a drop
+    let playPos = 35 * samplesPerSec;  // open on the first drop (0:35)
     function drawWave() {
       if (!wctx) return;
       const ctx = wctx, W = WW, H = WH, c = W / 2;
@@ -775,17 +763,15 @@
       const step = Math.max(2, Math.round(3 * wdpr)), bw = step - Math.max(1, Math.round(wdpr));
       // beat grid
       ctx.fillStyle = "rgba(255,255,255,.04)";
-      const firstBeat = Math.floor((playPos - c / pps) / SPB);
+      const firstBeat = Math.floor((playPos - gridOffset - c / pps) / SPB);
       for (let b = firstBeat; b < firstBeat + beatsVisible + 2; b++) {
-        const x = c + (b * SPB - playPos) * pps;
+        const x = c + (b * SPB + gridOffset - playPos) * pps;
         ctx.fillRect(Math.round(x), 0, b % 4 === 0 ? 2 * wdpr : wdpr, b % 4 === 0 ? H : H * .12);
       }
       [["low", low, .8], ["mid", mid, .45], ["high", high, .22]].forEach(([band, arr, k]) => {
         ctx.fillStyle = COL[band]; ctx.beginPath();
         for (let x = 0; x < W; x += step) {
-          const s = playPos + (x - c) / pps;
-          const i = ((Math.floor(s) % N) + N) % N;
-          const h = arr[i] * H * k;
+          const h = at(arr, playPos + (x - c) / pps) * H * k;
           ctx.rect(x, H / 2 - h / 2, bw, h);
         }
         ctx.fill();
@@ -873,7 +859,6 @@
     /* ── Loop ── */
     let heroOn = true, lastY = scrollY, last = performance.now();
     new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; }).observe(hero);
-    const samplesPerSec = 132 / 60 * SPB;
     function frame(now) {
       const dt = Math.min(64, now - last); last = now;
       const dy = scrollY - lastY; lastY = scrollY;
@@ -885,7 +870,7 @@
       if (heroOn) {
         drawWave();
         const ki = ((Math.floor(playPos) % N) + N) % N;
-        hero.style.setProperty("--kick", reduce ? 0 : Math.max(0, (low[ki] - .4) / .6).toFixed(3));
+        hero.style.setProperty("--kick", reduce ? 0 : Math.max(0, (low[ki] - .55) / .45).toFixed(3));
         if (!reduce && innerWidth >= 700 && restW.length) {
           vel += (Math.abs(dy) / Math.max(1, dt) - vel) * .12;
           const extra = Math.min(60, vel * 28);
@@ -962,89 +947,54 @@
       io.observe(seq);
     }
 
-    /* ── The beat: a synthesized 2-step loop at 132 BPM, locked to the waveform ── */
-    const beatBtn = $("#beat-btn");
-    const STEP = 60 / 132 / 4;            // one 16th note, seconds
-    const SWING = STEP * .17;             // UKG shuffle on the off-16ths
-    let actx, master, noise, beatOn = false, timer = null, nextStep = 0, nextTime = 0, anchorStep = 0, anchorTime = 0;
+    /* ── The track player: beat.mp3, locked to the waveform ── */
+    const beatBtn = $("#beat-btn"), beatLbl = beatBtn.querySelector(".lbl");
+    const audio = new Audio();
+    audio.preload = "none"; audio.loop = true; audio.src = "beat.mp3";
+    let beatOn = false;
+    const beatPos = () => audio.currentTime * samplesPerSec;
+    function setBtn(state) {
+      const on = state === "on";
+      beatBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      beatLbl.textContent = state === "loading" ? "Loading…" : state === "error" ? "Track unavailable" : on ? "Stop the track" : "Play the track";
+      beatBtn.setAttribute("aria-label", on ? "Stop the track" : "Play a CTRL + J track");
+    }
+    function startBeat() {
+      // start on the bar the waveform is showing
+      const bar = Math.floor(playPos / SPBAR) * SPBAR;
+      const t = ((bar / samplesPerSec) % (N / samplesPerSec) + N / samplesPerSec) % (N / samplesPerSec);
+      setBtn("loading");
+      const go = () => { try { audio.currentTime = t; } catch (e) {} audio.play().catch(() => setBtn("error")); };
+      if (audio.readyState >= 1) go(); else { audio.addEventListener("loadedmetadata", go, { once: true }); audio.load(); }
+    }
+    function stopBeat() { audio.pause(); }
+    audio.addEventListener("playing", () => { beatOn = true; setBtn("on"); });
+    audio.addEventListener("pause", () => { beatOn = false; setBtn("off"); });
+    audio.addEventListener("error", () => { beatOn = false; setBtn("error"); });
+    beatBtn.addEventListener("click", () => beatOn ? stopBeat() : startBeat());
+    document.addEventListener("visibilitychange", () => { if (document.hidden && beatOn) stopBeat(); });
+
+    // a tiny synth, just for the airhorn on the hot cues
+    let actx, master;
     function initAudio() {
       actx = new (window.AudioContext || window.webkitAudioContext)();
-      const comp = actx.createDynamicsCompressor();
-      comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = .003; comp.release.value = .15;
-      master = actx.createGain(); master.gain.value = .75;
-      master.connect(comp); comp.connect(actx.destination);
-      noise = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
-      const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      master = actx.createGain(); master.gain.value = .8; master.connect(actx.destination);
     }
     const env = (g, t, peak, a, r) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + r); };
     function voice(type, f, t, dur, peak, fil) {
       const o = actx.createOscillator(), g = actx.createGain();
       o.type = type; o.frequency.setValueAtTime(f, t);
       let out = o;
-      if (fil) { const bq = actx.createBiquadFilter(); Object.assign(bq, {}); bq.type = fil.type; bq.frequency.setValueAtTime(fil.f, t); if (fil.to) bq.frequency.exponentialRampToValueAtTime(fil.to, t + dur); bq.Q.value = fil.q || 1; o.connect(bq); out = bq; }
+      if (fil) { const bq = actx.createBiquadFilter(); bq.type = fil.type; bq.frequency.setValueAtTime(fil.f, t); bq.Q.value = fil.q || 1; o.connect(bq); out = bq; }
       out.connect(g); g.connect(master); env(g, t, peak, .004, dur);
       o.start(t); o.stop(t + dur + .05);
       return o;
     }
-    function hiss(t, dur, peak, type, f, q) {
-      const src = actx.createBufferSource(), bq = actx.createBiquadFilter(), g = actx.createGain();
-      src.buffer = noise; bq.type = type; bq.frequency.value = f; bq.Q.value = q || .7;
-      src.connect(bq); bq.connect(g); g.connect(master); env(g, t, peak, .002, dur);
-      src.start(t, Math.random() * .5); src.stop(t + dur + .05);
-    }
-    const kick  = t => { const o = voice("sine", 150, t, .38, .95); o.frequency.exponentialRampToValueAtTime(44, t + .11); };
-    const snare = t => { hiss(t, .17, .45, "bandpass", 1900, .8); voice("triangle", 205, t, .09, .25); };
-    const hat   = (t, open) => hiss(t, open ? .13 : .035, open ? .13 : .09, "highpass", 7800);
-    const bass  = (t, f, len) => { voice("sawtooth", f, t, len, .34, { type: "lowpass", f: 900, to: 160, q: 7 }); voice("sine", f, t, len, .3); };
-    const stab  = (t, len) => [174.6, 207.7, 261.6, 311.1].forEach((f, i) => voice("square", f * (1 + (i - 1.5) * .002), t, len, .045, { type: "lowpass", f: 1700, to: 500, q: 2 }));
-    // F minor 2-step bassline, two-bar phrase: [step, freq, length in steps]
-    const F1 = 43.65, Ab1 = 51.91, C2 = 65.41, Eb2 = 77.78, F2 = 87.31;
-    const LINE = [[[0, F1, 3], [3, F2, 1], [6, F1, 2], [10, Ab1, 3], [14, C2, 2]], [[0, F1, 3], [3, F2, 1], [6, Eb2, 2], [10, C2, 3], [13, Ab1, 3]]];
-    function scheduleStep(k, t) {
-      const st = k % 16, bar = Math.floor(k / 16) % BARS, phrase = bar % 16;
-      const intro = bar < 8, breakdown = !intro && phrase >= 8 && phrase < 12, build = !intro && phrase >= 12;
-      if (st % 2) t += SWING;
-      const kicks = breakdown ? [] : build ? [0, 8] : [0, 10];
-      if (kicks.includes(st)) kick(t);
-      if (!breakdown && (st === 4 || st === 12)) snare(t);
-      if (st % 4 === 2) hat(t, !intro);
-      if (st % 4 === 3 && !intro) hat(t, false);
-      if (build && phrase === 15 && st >= 8) snare(t);              // fill into the drop
-      if (!intro && !breakdown) LINE[bar % 2].forEach(([s0, f, len]) => { if (s0 === st) bass(t, f, len * STEP); });
-      if (breakdown && st === 0) stab(t, STEP * 14);
-      if (!intro && !breakdown && (st === 6 || st === 14)) stab(t, STEP * 1.5);
-    }
-    function pump() {
-      while (nextTime < actx.currentTime + .12) { scheduleStep(nextStep, nextTime); nextStep++; nextTime += STEP; }
-    }
-    // the waveform playhead follows the audio clock (4 waveform samples per 16th)
-    const beatPos = () => (anchorStep + (actx.currentTime - (actx.outputLatency || 0) - anchorTime) / STEP) * (SPB / 4);
-    function startBeat() {
-      if (!actx) initAudio();
-      actx.resume();
-      const startBar = Math.floor(playPos / SPBAR);
-      nextStep = anchorStep = startBar * 16;
-      nextTime = anchorTime = actx.currentTime + .06;
-      master.gain.setValueAtTime(.75, actx.currentTime);
-      timer = setInterval(pump, 25); pump();
-      beatOn = true;
-      beatBtn.setAttribute("aria-pressed", "true");
-      beatBtn.querySelector(".lbl").textContent = "Stop the beat";
-      beatBtn.setAttribute("aria-label", "Stop the beat");
-    }
-    function stopBeat() {
-      clearInterval(timer); timer = null; beatOn = false;
-      if (actx) master.gain.setTargetAtTime(0.0001, actx.currentTime, .03);
-      beatBtn.setAttribute("aria-pressed", "false");
-      beatBtn.querySelector(".lbl").textContent = "Play the beat";
-      beatBtn.setAttribute("aria-label", "Play the 132 BPM beat");
-    }
-    beatBtn.addEventListener("click", () => beatOn ? stopBeat() : startBeat());
-    document.addEventListener("visibilitychange", () => { if (document.hidden && beatOn) stopBeat(); });
 
     // hot cues fire an airhorn while the beat is on
     function airhorn() {
-      if (!actx) return;
+      if (!actx) initAudio();
+      actx.resume();
       const t0 = actx.currentTime + .01;
       [[0, .11], [.15, .07], [.26, .07], [.37, .55]].forEach(([at, len]) => {
         [466, 470, 698].forEach(f => {
