@@ -189,12 +189,6 @@
         linear-gradient(90deg, #000 0%, rgba(0,0,0,.55) 22%, rgba(0,0,0,0) 55%),
         linear-gradient(180deg, rgba(0,0,0,.7) 0%, transparent 28%, transparent 55%, rgba(0,0,0,.85) 82%, #000 100%);
     }
-    .hero-photo figcaption {
-      position: absolute; z-index: 1; right: var(--gutter); top: calc(var(--strip) + 1.25rem);
-      display: flex; align-items: center; gap: .5rem;
-      font: 600 .8rem/1 var(--body); color: rgba(236,235,230,.75);
-    }
-    .hero-photo figcaption::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cue-e); box-shadow: 0 0 10px var(--cue-e); }
     .hero > :not(.hero-photo) { position: relative; z-index: 1; }
 
     .status {
@@ -495,7 +489,6 @@
       .beat-btn .lbl { display: none; }
       .hero-photo { width: 100%; }
       .hero-photo img { opacity: .42; }
-      .hero-photo figcaption { display: none; }
       .readout { display: none; }
       .seq { grid-template-columns: repeat(6, 1fr); }
       .playlist thead { display: none; }
@@ -536,7 +529,6 @@
     <section class="hero" id="hero" aria-labelledby="hero-title">
       <figure class="hero-photo" aria-hidden="true">
         <img src="ctrl-j-live.jpg" alt="">
-        <figcaption>Live at Beatport Live</figcaption>
       </figure>
       <p class="status" id="status" aria-live="polite">UK garage, speed garage and bass house from Los Angeles.</p>
 
