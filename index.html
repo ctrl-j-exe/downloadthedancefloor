@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>CTRL + J // Download the Dancefloor</title>
+  <meta name="description" content="CTRL + J is a Los Angeles DJ blending UK garage, speed garage, and bass house with familiar vocals and edits. Listen to live sets, explore past events, and book CTRL + J.">
+  <meta property="og:title" content="CTRL + J // Download the Dancefloor">
+  <meta property="og:description" content="UK garage, speed garage and bass house from Los Angeles. Live sets, past events and bookings.">
+  <meta property="og:image" content="https://downloadthedancefloor.com/ctrl-j-live.jpg">
+  <meta property="og:url" content="https://downloadthedancefloor.com/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "CTRL + J",
+    "jobTitle": "DJ",
+    "url": "https://downloadthedancefloor.com/",
+    "image": "https://downloadthedancefloor.com/ctrl-j-live.jpg",
+    "sameAs": [
+      "https://www.instagram.com/ctrl_j_exe/",
+      "https://soundcloud.com/ctrl_j_exe",
+      "https://www.tiktok.com/@ctrl_j_exe",
+      "https://www.twitch.tv/ctrl_j_exe"
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --black: #000;
+      --ink: #ecebe6;
+      --dim: #8b8e95;
+      --line: #242424;
+      --panel: #0a0a0a;
+      /* Rekordbox 3-band waveform */
+      --low: #2a5cff;
+      --mid: #ff9b21;
+      --high: #ffffff;
+      /* hot cue pads */
+      --cue-a: #b4ff39;
+      --cue-b: #22d3ee;
+      --cue-c: #ff9b21;
+      --cue-d: #ff3da8;
+      --cue-e: #ff4545;
+      --display: "Anybody", "Arial Black", Impact, sans-serif;
+      --body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+      --strip: 64px;
+      --gutter: clamp(1rem, 4vw, 3rem);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--black); scroll-padding-top: calc(var(--strip) + 1rem); }
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow-x: hidden;
+      background: var(--black);
+      color: var(--ink);
+      font: 400 1.0625rem/1.55 var(--body);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    img { display: block; max-width: 100%; }
+    :focus-visible { outline: 2px solid var(--cue-a); outline-offset: 3px; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+    .skip-link {
+      position: fixed; z-index: 100; top: .75rem; left: .75rem;
+      padding: .7rem 1rem; background: var(--cue-a); color: #000; font-weight: 700;
+      transform: translateY(-200%);
+    }
+    .skip-link:focus { transform: none; }
+    .plus { color: var(--cue-a); }
+
+    /* ───────── Overview strip (fixed CDJ track overview) ───────── */
+    .strip {
+      position: fixed; inset: 0 0 auto 0; z-index: 50;
+      height: var(--strip);
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      align-items: center;
+      gap: clamp(.75rem, 2vw, 1.5rem);
+      padding: 0 var(--gutter);
+      background: rgba(0,0,0,.86);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      font: 900 1.05rem/1 var(--display);
+      font-stretch: 150%;
+      letter-spacing: .02em;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .overview { position: relative; height: 34px; min-width: 0; }
+    .overview canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .overview-played {
+      position: absolute; inset: 0 auto 0 0; width: 0;
+      background: rgba(0,0,0,.62);
+      border-right: 2px solid #fff;
+      pointer-events: none;
+    }
+    .cue {
+      position: absolute; top: -6px;
+      width: 18px; height: 18px; margin-left: -9px;
+      display: grid; place-items: center;
+      border: 0; border-radius: 3px;
+      background: var(--c);
+      color: #000;
+      font: 800 .68rem/1 var(--display);
+      cursor: pointer;
+      transition: transform .15s ease;
+    }
+    .cue::after {
+      content: ""; position: absolute; left: 50%; top: 18px;
+      width: 1px; height: 28px; background: var(--c); opacity: .7;
+    }
+    .cue:hover, .cue:focus-visible { transform: translateY(-2px); }
+    .readout {
+      display: flex; align-items: baseline; gap: 1rem;
+      font: 600 .8rem/1 var(--body);
+      color: var(--dim);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .readout b { color: var(--ink); font: 800 1rem/1 var(--display); font-stretch: 125%; }
+    .readout .now { display: inline-flex; align-items: center; gap: .5rem; min-width: 8.5rem; }
+    .readout .now i {
+      width: 14px; height: 14px; border-radius: 2px; background: var(--now, var(--cue-a));
+      display: grid; place-items: center; color: #000; font: 800 .6rem/1 var(--display); font-style: normal;
+    }
+
+    .beat-btn {
+      display: inline-flex; align-items: center; gap: .55rem;
+      height: 2.3rem; padding: 0 .95rem;
+      border: 1px solid #3a3a3a; border-radius: 999px;
+      background: #000; color: var(--ink);
+      font: 700 .85rem/1 var(--body); white-space: nowrap; cursor: pointer;
+      transition: border-color .2s ease, background .2s ease, color .2s ease;
+    }
+    .beat-btn:hover { border-color: var(--ink); }
+    .beat-btn[aria-pressed="true"] { background: var(--mid); border-color: var(--mid); color: #000; }
+    .eq { display: inline-flex; align-items: end; gap: 2px; height: 12px; }
+    .eq i { width: 3px; height: 4px; background: currentColor; border-radius: 1px; }
+    .beat-btn[aria-pressed="true"] .eq i { animation: eq .45s ease-in-out infinite alternate; }
+    .beat-btn[aria-pressed="true"] .eq i:nth-child(2) { animation-delay: -.2s; }
+    .beat-btn[aria-pressed="true"] .eq i:nth-child(3) { animation-delay: -.35s; }
+    @keyframes eq { from { height: 3px; } to { height: 12px; } }
+    .beat-btn.nudge { animation: nudge 1.6s ease 2; }
+    @keyframes nudge { 50% { border-color: var(--mid); box-shadow: 0 0 22px rgba(255,155,33,.45); } }
+
+    /* ───────── Hero ───────── */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      padding: calc(var(--strip) + clamp(1.5rem, 5vh, 3.5rem)) var(--gutter) clamp(1.25rem, 4vh, 2.5rem);
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      grid-template-columns: minmax(0, 1fr);
+      gap: clamp(.75rem, 2.5vh, 1.5rem);
+      overflow: hidden;
+    }
+    .hero-photo {
+      position: absolute; z-index: 0; top: 0; right: 0; bottom: 0;
+      width: min(64%, 980px);
+      pointer-events: none;
+      background: radial-gradient(ellipse at 58% 42%, rgba(42,92,255,.75), rgba(42,92,255,.12) 55%, transparent 75%);
+      overflow: hidden;
+    }
+    .hero-photo img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: 45% 30%;
+      filter: grayscale(1) contrast(1.3) brightness(calc(.7 + var(--kick, 0) * .55));
+      mix-blend-mode: screen;
+      opacity: .62;
+      transform: scale(calc(1.03 + var(--kick, 0) * .03));
+      transform-origin: 50% 40%;
+    }
+    .hero-photo::after {
+      content: ""; position: absolute; inset: 0;
+      background:
+        linear-gradient(90deg, #000 0%, rgba(0,0,0,.55) 22%, rgba(0,0,0,0) 55%),
+        linear-gradient(180deg, rgba(0,0,0,.7) 0%, transparent 28%, transparent 55%, rgba(0,0,0,.85) 82%, #000 100%);
+    }
+    .hero-photo figcaption {
+      position: absolute; z-index: 1; right: var(--gutter); top: calc(var(--strip) + 1.25rem);
+      display: flex; align-items: center; gap: .5rem;
+      font: 600 .8rem/1 var(--body); color: rgba(236,235,230,.75);
+    }
+    .hero-photo figcaption::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cue-e); box-shadow: 0 0 10px var(--cue-e); }
+    .hero > :not(.hero-photo) { position: relative; z-index: 1; }
+
+    .status {
+      margin: 0;
+      font: 600 .9rem/1.2 var(--body);
+      color: var(--dim);
+      font-variant-numeric: tabular-nums;
+      min-height: 1.2em;
+    }
+    .status .pct { color: var(--ink); }
+    .headline {
+      margin: 0;
+      min-width: 0;
+      overflow: hidden;
+      font-family: var(--display);
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: .8;
+      letter-spacing: -.01em;
+    }
+    .line {
+      position: relative;
+      display: block;
+      width: max-content;
+      font-size: clamp(3rem, 12vw, 11rem);
+      font-stretch: 100%;
+      white-space: nowrap;
+    }
+    .line + .line { margin-top: .04em; }
+    .line .ghost {
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(236,235,230,.28);
+    }
+    .line .fill {
+      position: absolute; inset: 0;
+      color: var(--ink);
+      clip-path: inset(0 calc(100% - var(--p, 100%)) 0 0);
+    }
+    .line .fill::after {
+      /* the download "write head" */
+      content: "";
+      position: absolute; top: 6%; bottom: 6%;
+      left: var(--p, 100%);
+      width: 3px;
+      background: var(--mid);
+      box-shadow: 0 0 18px var(--mid);
+      opacity: var(--head, 0);
+    }
+    .wave {
+      position: relative;
+      align-self: center;
+      height: clamp(56px, 10vh, 96px);
+      margin-inline: calc(var(--gutter) * -1);
+      opacity: 0;
+      transition: opacity .8s ease;
+    }
+    .wave canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hero.is-loaded .wave, .no-js .wave { opacity: .7; }
+
+    .hero-foot {
+      display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between;
+      gap: 1.25rem 2rem;
+      opacity: 0; transform: translateY(12px);
+      transition: opacity .6s ease .2s, transform .6s ease .2s;
+    }
+    .hero.is-loaded .hero-foot, .no-js .hero-foot { opacity: 1; transform: none; }
+    .artist { max-width: 34rem; }
+    .artist h2 {
+      margin: 0 0 .4rem;
+      font: 900 clamp(1.6rem, 3.4vw, 2.4rem)/1 var(--display);
+      font-stretch: 150%;
+    }
+    .artist p { margin: 0; color: #c9c8c2; }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .btn {
+      display: inline-flex; align-items: center; gap: .6rem;
+      min-height: 3.1rem; padding: 0 1.4rem;
+      border: 1px solid var(--ink); border-radius: 999px;
+      font: 700 1rem/1 var(--body);
+      text-decoration: none;
+      background: transparent; color: var(--ink);
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease, transform .2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-solid { background: var(--ink); color: #000; }
+    .btn-solid:hover { background: var(--cue-a); border-color: var(--cue-a); }
+    .btn-line:hover { background: var(--ink); color: #000; }
+    .btn .tri { width: 0; height: 0; border-left: 9px solid currentColor; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+
+    /* ───────── Sections ───────── */
+    .section {
+      padding: clamp(4.5rem, 12vh, 8rem) var(--gutter);
+      border-top: 1px solid var(--line);
+    }
+    .section-head {
+      display: flex; align-items: center; gap: 1rem;
+      margin: 0 0 clamp(2rem, 5vh, 3rem);
+    }
+    .pad {
+      flex: none;
+      width: clamp(2.6rem, 5vw, 3.4rem); aspect-ratio: 1;
+      display: grid; place-items: center;
+      border-radius: 6px;
+      background: var(--c);
+      color: #000;
+      font: 900 clamp(1.2rem, 2.4vw, 1.6rem)/1 var(--display);
+      box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 0 28px color-mix(in srgb, var(--c) 35%, transparent);
+    }
+    .section-head h2 {
+      margin: 0;
+      font: 850 clamp(2.4rem, 7vw, 5.5rem)/.9 var(--display);
+      font-weight: 850;
+      font-stretch: 125%;
+      letter-spacing: -.01em;
+    }
+    .lede { max-width: 38rem; margin: 0 0 2rem; color: #c9c8c2; font-size: 1.15rem; }
+
+    /* A — deck */
+    .deck {
+      display: grid;
+      grid-template-columns: minmax(240px, 440px) 1fr;
+      gap: clamp(2rem, 6vw, 5rem);
+      align-items: center;
+    }
+    .jog {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, transparent 61%, #151515 61.5%, #0c0c0c 70%, #1b1b1b 70.5%, #050505 100%);
+      box-shadow: inset 0 0 0 1px #2a2a2a, 0 30px 80px rgba(42,92,255,.16);
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+    .jog:active { cursor: grabbing; }
+    .jog-ring {
+      position: absolute; inset: 3%;
+      border-radius: 50%;
+      background: repeating-conic-gradient(from 0deg, #3a3a3a 0 .6deg, transparent .6deg 6deg);
+      -webkit-mask: radial-gradient(circle, transparent 62%, #000 62.5%, #000 66%, transparent 66.5%);
+              mask: radial-gradient(circle, transparent 62%, #000 62.5%, #000 66%, transparent 66.5%);
+      opacity: .9;
+    }
+    .platter {
+      position: absolute; inset: 19%;
+      border-radius: 50%;
+      overflow: hidden;
+      box-shadow: 0 0 0 6px #000, 0 0 0 7px #333;
+      transform: rotate(var(--rot, 0deg));
+      will-change: transform;
+    }
+    .platter img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; filter: saturate(.9) contrast(1.05); }
+    .platter::after {
+      content: ""; position: absolute; left: 50%; top: 0; width: 4px; height: 16%; margin-left: -2px;
+      background: var(--ink); border-radius: 0 0 2px 2px; box-shadow: 0 0 12px rgba(255,255,255,.6);
+    }
+    .jog-ring-led {
+      position: absolute; inset: 0; border-radius: 50%;
+      box-shadow: inset 0 0 0 2px transparent;
+      transition: box-shadow .4s ease;
+    }
+    .jog.is-playing .jog-ring-led { box-shadow: inset 0 0 0 2px var(--low), 0 0 40px rgba(42,92,255,.35); }
+
+    .track-title {
+      margin: 0 0 .3rem;
+      font: 900 clamp(2rem, 4.6vw, 3.6rem)/.95 var(--display);
+      font-stretch: 110%;
+    }
+    .track-sub { margin: 0 0 1.5rem; color: var(--dim); font-size: 1.1rem; }
+    .player-slot { margin: 1.5rem 0 0; }
+    .player-slot iframe { width: 100%; height: 166px; border: 0; display: block; }
+    .ids {
+      margin-top: 2rem; padding-top: 1.25rem;
+      border-top: 1px solid var(--line);
+      display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: baseline; justify-content: space-between;
+    }
+    .ids p { margin: 0; color: #c9c8c2; }
+    .ids strong { color: var(--ink); }
+    .text-link { color: var(--ink); text-underline-offset: .25em; text-decoration-thickness: 1px; font-weight: 600; }
+    .text-link:hover { color: var(--cue-b); }
+
+    /* B — playlist */
+    .playlist { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .playlist th {
+      text-align: left; font: 600 .85rem/1 var(--body); color: var(--dim);
+      padding: 0 1rem .9rem 0; border-bottom: 1px solid var(--line);
+    }
+    .playlist td {
+      padding: 1.35rem 1rem 1.35rem 0; border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+    .playlist tbody tr { position: relative; transition: background .2s ease; }
+    .playlist tbody tr:hover { background: linear-gradient(90deg, rgba(34,211,238,.08), transparent 70%); }
+    .playlist .date { white-space: nowrap; color: var(--dim); width: 9rem; }
+    .playlist .event strong {
+      display: block;
+      font: 800 clamp(1.25rem, 2.6vw, 1.9rem)/1 var(--display);
+      font-stretch: 115%;
+    }
+    .playlist .event span { color: var(--dim); font-size: .95rem; }
+    .playlist .venue { color: #c9c8c2; }
+    .playlist .go { text-align: right; white-space: nowrap; }
+    .thumb { display: none; width: 56px; height: 56px; object-fit: cover; border-radius: 4px; margin-bottom: .6rem; }
+    .soon { color: var(--dim); }
+    .art-float {
+      position: fixed; z-index: 40; left: 0; top: 0;
+      width: 240px; pointer-events: none;
+      opacity: 0; transform: translate(-50%, -50%) scale(.92) rotate(-3deg);
+      transition: opacity .2s ease, transform .2s ease;
+      box-shadow: 0 30px 60px rgba(0,0,0,.6);
+    }
+    .art-float.on { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-3deg); }
+
+    /* C — series sequencer */
+    .series { display: grid; grid-template-columns: 1fr minmax(0, 1.25fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+    .series .lede { margin-bottom: 1.5rem; }
+    .seq-readout {
+      display: flex; justify-content: space-between; gap: 1rem;
+      margin-bottom: .9rem;
+      font: 600 .95rem/1.2 var(--body); color: var(--dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .seq-readout b { color: var(--ink); }
+    .seq {
+      display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px;
+      padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    }
+    .step {
+      aspect-ratio: 1; border: 0; border-radius: 4px;
+      background: #1a1a1a;
+      color: #5c5f66;
+      font: 800 .8rem/1 var(--display);
+      cursor: pointer;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.5);
+      transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+    }
+    .step:nth-child(4n+1) { background: #222; }
+    .step.lit, .step:hover, .step:focus-visible { background: var(--mid); color: #000; box-shadow: 0 0 18px rgba(255,155,33,.55); }
+    .step.next { background: var(--ink); color: #000; }
+    .seq-legend { margin: .8rem 0 0; color: var(--dim); font-size: .9rem; }
+
+    /* D — signal */
+    .signal { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+    .signup { display: grid; gap: 1rem; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+    .signup label { display: grid; gap: .4rem; font-weight: 600; font-size: .95rem; }
+    .signup input {
+      min-height: 3rem; padding: 0 1rem; border: 1px solid #333; border-radius: 6px;
+      background: #000; color: var(--ink); font: inherit;
+    }
+    .signup input:disabled, .signup button:disabled { opacity: .5; cursor: not-allowed; }
+    .signup .note { margin: 0; color: var(--dim); font-size: .92rem; }
+
+    /* E — book */
+    .book-link {
+      display: block;
+      margin: 0 0 1.5rem;
+      font: 900 clamp(3rem, 10vw, 10rem)/.86 var(--display);
+      font-stretch: 75%;
+      text-transform: uppercase;
+      text-decoration: none;
+      letter-spacing: -.01em;
+      transition: font-stretch .45s cubic-bezier(.2,.8,.2,1), color .3s ease;
+    }
+    .book-link:hover, .book-link:focus-visible { font-stretch: 150%; color: var(--cue-e); }
+    .book-link .nb { white-space: nowrap; }
+    .book-link .plus { transition: color .3s ease; }
+    .book-link:hover .plus { color: var(--ink); }
+    .book-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem 3rem; }
+    .book-meta p { margin: 0; max-width: 32rem; color: #c9c8c2; font-size: 1.15rem; }
+    .socials { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+    .socials a {
+      display: inline-flex; min-height: 2.75rem; align-items: center; padding: 0 1.1rem;
+      border: 1px solid #333; border-radius: 999px; text-decoration: none; font-weight: 600;
+      transition: border-color .2s ease, color .2s ease;
+    }
+    .socials a:hover { border-color: var(--ink); color: #fff; }
+
+    footer {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem;
+      padding: 2rem var(--gutter) 2.5rem;
+      border-top: 1px solid var(--line);
+      color: var(--dim); font-size: .9rem;
+    }
+    footer .brand { color: var(--ink); }
+
+    /* ───────── Responsive ───────── */
+    @media (max-width: 900px) {
+      .deck, .series, .signal { grid-template-columns: 1fr; }
+      .jog { max-width: 360px; width: 100%; margin-inline: auto; }
+      .readout .bpm { display: none; }
+    }
+    @media (max-width: 640px) {
+      :root { --strip: 56px; }
+      .strip { grid-template-columns: auto 1fr auto; gap: .6rem; }
+      .beat-btn { height: 2rem; padding: 0 .7rem; }
+      .beat-btn .lbl { display: none; }
+      .hero-photo { width: 100%; }
+      .hero-photo img { opacity: .42; }
+      .hero-photo figcaption { display: none; }
+      .readout { display: none; }
+      .seq { grid-template-columns: repeat(6, 1fr); }
+      .playlist thead { display: none; }
+      .playlist, .playlist tbody, .playlist tr, .playlist td { display: block; }
+      .playlist td { border: 0; padding: .2rem 0; }
+      .playlist tr { padding: 1.25rem 0; border-bottom: 1px solid var(--line); }
+      .playlist .go { text-align: left; padding-top: .6rem; }
+      .playlist .date { width: auto; }
+      .thumb { display: block; }
+    }
+    @media (hover: none) { .thumb { display: block; } .art-float { display: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="no-js">
+  <a class="skip-link" href="#listen">Skip to the music</a>
+
+  <!-- Fixed track overview: the page is the track, sections are hot cues -->
+  <header class="strip">
+    <a class="brand" href="#top" aria-label="CTRL plus J, back to top">CTRL <span class="plus">+</span> J</a>
+    <div class="overview" id="overview">
+      <canvas id="overview-canvas" aria-hidden="true"></canvas>
+      <div class="overview-played" id="overview-played"></div>
+      <!-- cue buttons are positioned by script -->
+    </div>
+    <div class="readout" aria-hidden="true">
+      <span class="now" id="now-cue"><i>A</i><span>Listen</span></span>
+      <span class="bpm"><b>132</b> BPM</span>
+    </div>
+    <button class="beat-btn" id="beat-btn" type="button" aria-pressed="false" aria-label="Play the 132 BPM beat">
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">Play the beat</span>
+    </button>
+  </header>
+
+  <main id="top">
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <figure class="hero-photo" aria-hidden="true">
+        <img src="ctrl-j-live.jpg" alt="">
+        <figcaption>Live at Beatport Live</figcaption>
+      </figure>
+      <p class="status" id="status" aria-live="polite">UK garage, speed garage and bass house from Los Angeles.</p>
+
+      <h1 class="headline" id="hero-title">
+        <span class="sr-only">CTRL + J presents </span>
+        <span class="line" data-line="0"><span class="ghost" aria-hidden="true">Download the</span><span class="fill">Download the</span></span>
+        <span class="line" data-line="1"><span class="ghost" aria-hidden="true">Dancefloor</span><span class="fill">Dancefloor</span></span>
+      </h1>
+
+      <div class="wave" aria-hidden="true"><canvas id="wave-canvas"></canvas></div>
+
+      <div class="hero-foot">
+        <div class="artist">
+          <h2>CTRL <span class="plus">+</span> J</h2>
+          <p>A Los Angeles DJ who blends UK garage, speed garage and bass house with familiar vocals and unexpected edits, for club nights, afterparties and livestreams.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-solid" href="#listen"><span class="tri" aria-hidden="true"></span>Play a live set</a>
+          <a class="btn btn-line" href="#book">Book CTRL + J</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- A: Listen -->
+    <section class="section" id="listen" data-cue="A" data-cue-name="Listen" style="--c: var(--cue-a)" aria-labelledby="listen-title">
+      <div class="section-head"><span class="pad" aria-hidden="true">A</span><h2 id="listen-title">Listen</h2></div>
+      <div class="deck">
+        <div class="jog" id="jog" aria-hidden="true">
+          <div class="jog-ring"></div>
+          <div class="platter" id="platter">
+            <img src="ctrl-j-live.jpg" alt="">
+          </div>
+          <div class="jog-ring-led"></div>
+        </div>
+        <div>
+          <h3 class="track-title">Live at The Wiltern</h3>
+          <p class="track-sub">Ivy Queen afterparty, Los Angeles</p>
+          <div class="actions">
+            <button class="btn btn-solid" id="load-player" type="button"><span class="tri" aria-hidden="true"></span>Load the player</button>
+            <a class="btn btn-line" href="https://soundcloud.com/ctrl_j_exe/ctrl-j-live-at-the-wiltern-afters" target="_blank" rel="noopener noreferrer">Open on SoundCloud</a>
+          </div>
+          <div class="player-slot" id="player-slot"></div>
+          <div class="ids">
+            <p><strong>Belasco track IDs:</strong> the November 28 tracklist is coming soon.</p>
+            <a class="text-link" href="https://soundcloud.com/ctrl_j_exe" target="_blank" rel="noopener noreferrer">All sets on SoundCloud</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- B: Past events as a played-out playlist -->
+    <section class="section" id="events" data-cue="B" data-cue-name="Played out" style="--c: var(--cue-b)" aria-labelledby="events-title">
+      <div class="section-head"><span class="pad" aria-hidden="true">B</span><h2 id="events-title">Played out</h2></div>
+      <table class="playlist" id="playlist">
+        <thead>
+          <tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Venue</th><th scope="col"><span class="sr-only">Listen</span></th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="date">Nov 28, 2026</td>
+            <td class="event"><strong>Download the Dancefloor</strong><span>Bone Thugs-N-Harmony afterparty</span></td>
+            <td class="venue">The Confessional at Belasco Theater</td>
+            <td class="go"><span class="soon">Tracklist soon</span></td>
+          </tr>
+          <tr data-art="event-artwork_1.png">
+            <td class="date"><img class="thumb" src="event-artwork_1.png" alt="">Oct 3, 2026</td>
+            <td class="event"><strong>Download the Dancefloor</strong></td>
+            <td class="venue">The Confessional at Belasco Theater</td>
+            <td class="go"><a class="text-link" href="https://soundcloud.com/ctrl_j_exe" target="_blank" rel="noopener noreferrer">SoundCloud</a></td>
+          </tr>
+          <tr>
+            <td class="date">Earlier</td>
+            <td class="event"><strong>Ivy Queen afterparty</strong><span>Live set, recorded</span></td>
+            <td class="venue">The Wiltern, Los Angeles</td>
+            <td class="go"><a class="text-link" href="https://soundcloud.com/ctrl_j_exe/ctrl-j-live-at-the-wiltern-afters" target="_blank" rel="noopener noreferrer">Listen to the mix</a></td>
+          </tr>
+        </tbody>
+      </table>
+      <img class="art-float" id="art-float" src="event-artwork_1.png" alt="" aria-hidden="true">
+    </section>
+
+    <!-- C: The series (2027) -->
+    <section class="section" id="series" data-cue="C" data-cue-name="The series" style="--c: var(--cue-c)" aria-labelledby="series-title">
+      <div class="section-head"><span class="pad" aria-hidden="true">C</span><h2 id="series-title">The series</h2></div>
+      <div class="series">
+        <div>
+          <p class="lede">In 2027, Download the Dancefloor becomes a show. Guest DJs come through the studio, play a live set, then sit down to talk about how they got here.</p>
+          <p class="lede">24 episodes. Every tracklist gets posted on this site.</p>
+          <a class="btn btn-line" href="mailto:ctrljexe+bookings@gmail.com?subject=Download%20the%20Dancefloor%20guest%20set">Pitch a guest set</a>
+        </div>
+        <div>
+          <div class="seq-readout" aria-live="polite"><span id="seq-label"><b>Episode 1</b> is up next</span><span>Season 1, 2027</span></div>
+          <div class="seq" id="seq" role="group" aria-label="24 episodes in season one"></div>
+          <p class="seq-legend">Each step is an episode. Guests are announced as they're booked.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- D: Mailing list -->
+    <section class="section" id="signal" data-cue="D" data-cue-name="Get the next set" style="--c: var(--cue-d)" aria-labelledby="signal-title">
+      <div class="section-head"><span class="pad" aria-hidden="true">D</span><h2 id="signal-title">Get the next set</h2></div>
+      <div class="signal">
+        <p class="lede">Event announcements, new mixes and track IDs, sent when there's something to hear. Until signup opens, follow <a class="text-link" href="https://www.instagram.com/ctrl_j_exe/?hl=en" target="_blank" rel="noopener noreferrer">@ctrl_j_exe</a>.</p>
+        <form class="signup" aria-describedby="signup-note" onsubmit="return false">
+          <label>First name<input type="text" name="FNAME" autocomplete="given-name" disabled></label>
+          <label>Email<input type="email" name="EMAIL" autocomplete="email" disabled></label>
+          <button class="btn btn-solid" type="submit" disabled>Signup opens soon</button>
+          <p class="note" id="signup-note">Email signup turns on once Mailchimp is connected, with text alerts after that. Nothing is collected yet.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- E: Book -->
+    <section class="section" id="book" data-cue="E" data-cue-name="Book" style="--c: var(--cue-e)" aria-labelledby="book-title">
+      <div class="section-head"><span class="pad" aria-hidden="true">E</span><h2 id="book-title" class="sr-only">Book CTRL + J</h2></div>
+      <a class="book-link" href="mailto:ctrljexe+bookings@gmail.com?subject=CTRL%20%2B%20J%20Booking%20Inquiry">Book<br><span class="nb">CTRL <span class="plus">+</span> J</span></a>
+      <div class="book-meta">
+        <p>Club nights, afterparties, brand events and private bookings. The link opens an email to the booking inbox.</p>
+        <ul class="socials" aria-label="CTRL + J on social">
+          <li><a href="https://www.instagram.com/ctrl_j_exe/?hl=en" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+          <li><a href="https://www.tiktok.com/@ctrl_j_exe" target="_blank" rel="noopener noreferrer">TikTok</a></li>
+          <li><a href="https://soundcloud.com/ctrl_j_exe" target="_blank" rel="noopener noreferrer">SoundCloud</a></li>
+          <li><a href="https://www.twitch.tv/ctrl_j_exe" target="_blank" rel="noopener noreferrer">Twitch</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="#top">CTRL <span class="plus">+</span> J</a>
+    <span>Los Angeles. Engineered for movement.</span>
+    <span>© 2026</span>
+  </footer>
+
+  <script>
+  (() => {
+    document.body.classList.remove("no-js");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+    /* ── A procedural 2-step "track": 3 frequency bands ── */
+    function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    const rand = rng(132);
+    const SPB = 16, BARS = 64, SPBAR = SPB * 4, N = BARS * SPBAR;
+    const low = new Float32Array(N), mid = new Float32Array(N), high = new Float32Array(N);
+    let nm = 0, nh = 0;
+    for (let i = 0; i < N; i++) {
+      const bar = Math.floor(i / SPBAR), beat = (i % SPBAR) / SPB, phrase = bar % 16;
+      const intro = bar < 8;
+      const breakdown = !intro && phrase >= 8 && phrase < 12;
+      const build = !intro && phrase >= 12;
+      const env = (hits, decay) => hits.reduce((v, h) => beat >= h ? Math.max(v, Math.exp(-(beat - h) * decay)) : v, 0);
+      const kicks = breakdown ? [] : build ? [0, 2] : [0, 2.5];          // 2-step kick
+      const snares = breakdown ? [] : [1, 3];
+      const hats = [.5, 1.5, 2.5, 3.5, ...(build || !intro ? [.75, 1.75, 2.75, 3.75] : [])];
+      nm += (rand() - nm) * .08; nh += (rand() - nh) * .5;
+      const energy = intro ? .6 : breakdown ? .55 : build ? .6 + (phrase - 12) * .1 : 1;
+      low[i]  = Math.min(1, (breakdown ? .18 : .32) + env(kicks, 5) * .68 * energy + nm * .12);
+      mid[i]  = Math.min(1, (breakdown ? .3 : .14) + env(snares, 7) * .55 * energy + nm * .22);
+      high[i] = Math.min(1, .08 + env(hats, 14) * .45 * energy + nh * .18);
+    }
+
+    function fitCanvas(c) {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const r = c.getBoundingClientRect();
+      c.width = Math.max(1, Math.round(r.width * dpr));
+      c.height = Math.max(1, Math.round(r.height * dpr));
+      return dpr;
+    }
+    const css = getComputedStyle(document.documentElement);
+    const COL = { low: css.getPropertyValue("--low").trim(), mid: css.getPropertyValue("--mid").trim(), high: "#fff" };
+
+    /* ── Overview strip ── */
+    const ov = $("#overview"), ovc = $("#overview-canvas"), played = $("#overview-played");
+    const sections = $$("section[data-cue]");
+    const cueBtns = sections.map(s => {
+      const b = document.createElement("button");
+      b.className = "cue"; b.type = "button";
+      b.textContent = s.dataset.cue;
+      b.style.setProperty("--c", getComputedStyle(s).getPropertyValue("--c"));
+      b.setAttribute("aria-label", "Jump to " + s.dataset.cueName);
+      b.addEventListener("click", () => s.scrollIntoView({ behavior: reduce ? "auto" : "smooth" }));
+      ov.appendChild(b);
+      return b;
+    });
+    function drawOverview() {
+      const dpr = fitCanvas(ovc), ctx = ovc.getContext("2d"), W = ovc.width, H = ovc.height;
+      ctx.clearRect(0, 0, W, H);
+      const step = 2 * dpr, per = N / (W / step);
+      [["low", .5], ["mid", .36], ["high", .2]].forEach(([band, k]) => {
+        const arr = band === "low" ? low : band === "mid" ? mid : high;
+        ctx.fillStyle = COL[band]; ctx.beginPath();
+        for (let x = 0; x < W; x += step) {
+          let peak = 0; const s0 = Math.floor((x / step) * per);
+          for (let j = 0; j < per; j += 4) peak = Math.max(peak, arr[s0 + j] || 0);
+          const h = peak * H * k * 1.9;
+          ctx.rect(x, H / 2 - h / 2, step * .7, h);
+        }
+        ctx.fill();
+      });
+      placeCues();
+    }
+    let maxScroll = 1;
+    function placeCues() {
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      sections.forEach((s, i) => {
+        const p = Math.min(1, Math.max(0, (s.offsetTop - 64) / maxScroll));
+        cueBtns[i].style.left = (p * 100) + "%";
+      });
+    }
+    const nowCue = $("#now-cue");
+    function updateStrip() {
+      const p = Math.min(1, Math.max(0, scrollY / maxScroll));
+      played.style.width = (p * 100) + "%";
+      let cur = null;
+      for (const s of sections) if (s.offsetTop <= scrollY + innerHeight * .4) cur = s;
+      if (nowCue) {
+        const label = cur ? cur.dataset.cueName : "Intro";
+        if (nowCue.dataset.label !== label) {
+          nowCue.dataset.label = label;
+          nowCue.innerHTML = cur
+            ? `<i style="--now:${getComputedStyle(cur).getPropertyValue("--c")}">${cur.dataset.cue}</i><span>${label}</span>`
+            : `<i style="--now:#fff">▶</i><span>Intro</span>`;
+        }
+      }
+    }
+
+    /* ── Hero waveform (plays at tempo, scroll scrubs it) ── */
+    const hero = $("#hero"), wc = $("#wave-canvas");
+    let wctx, WW, WH, wdpr;
+    function sizeWave() { wdpr = fitCanvas(wc); wctx = wc.getContext("2d"); WW = wc.width; WH = wc.height; }
+    let playPos = SPBAR * 16 + SPB;  // start just inside a drop
+    function drawWave() {
+      if (!wctx) return;
+      const ctx = wctx, W = WW, H = WH, c = W / 2;
+      ctx.clearRect(0, 0, W, H);
+      const beatsVisible = W / wdpr > 900 ? 16 : 8;
+      const pps = W / (beatsVisible * SPB);
+      const step = Math.max(2, Math.round(3 * wdpr)), bw = step - Math.max(1, Math.round(wdpr));
+      // beat grid
+      ctx.fillStyle = "rgba(255,255,255,.04)";
+      const firstBeat = Math.floor((playPos - c / pps) / SPB);
+      for (let b = firstBeat; b < firstBeat + beatsVisible + 2; b++) {
+        const x = c + (b * SPB - playPos) * pps;
+        ctx.fillRect(Math.round(x), 0, b % 4 === 0 ? 2 * wdpr : wdpr, b % 4 === 0 ? H : H * .12);
+      }
+      [["low", low, .8], ["mid", mid, .45], ["high", high, .22]].forEach(([band, arr, k]) => {
+        ctx.fillStyle = COL[band]; ctx.beginPath();
+        for (let x = 0; x < W; x += step) {
+          const s = playPos + (x - c) / pps;
+          const i = ((Math.floor(s) % N) + N) % N;
+          const h = arr[i] * H * k;
+          ctx.rect(x, H / 2 - h / 2, bw, h);
+        }
+        ctx.fill();
+      });
+      // playhead
+      ctx.fillStyle = "rgba(255,255,255,.85)";
+      ctx.fillRect(c - wdpr / 2, 0, wdpr, H);
+      const t = 4 * wdpr;
+      ctx.beginPath(); ctx.moveTo(c - t, 0); ctx.lineTo(c + t, 0); ctx.lineTo(c, t); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(c - t, H); ctx.lineTo(c + t, H); ctx.lineTo(c, H - t); ctx.fill();
+    }
+
+    /* ── Headline: each line fills the width; scroll speed stretches it ── */
+    const lines = $$(".line");
+    const head = $(".headline");
+    const WSTOPS = [50, 75, 100, 125, 150];
+    let table = [], restW = [], vel = 0;
+    function measure() {
+      const probe = document.createElement("span");
+      probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font-family:var(--display);font-weight:900;font-size:100px;text-transform:uppercase;letter-spacing:-.01em";
+      document.body.appendChild(probe);
+      table = lines.map(l => {
+        probe.textContent = l.querySelector(".fill").textContent;
+        return WSTOPS.map(w => { probe.style.fontStretch = w + "%"; return probe.getBoundingClientRect().width; });
+      });
+      probe.remove();
+    }
+    const widthAt = (li, w) => {
+      const t = table[li], f = (Math.min(150, Math.max(50, w)) - 50) / 25, i = Math.min(3, Math.floor(f));
+      return t[i] + (t[i + 1] - t[i]) * (f - i);
+    };
+    let avail = 0;
+    function fitHeadline() {
+      if (!table.length) return;
+      avail = head.getBoundingClientRect().width;
+      const cap = Math.max(48, Math.min(innerHeight * .25, avail * .3));
+      restW = lines.map((l, li) => {
+        for (let w = 50; w <= 150; w += 2) if (avail / widthAt(li, w) * 100 <= cap) return w;
+        return 150;
+      });
+      head.style.height = "";
+      applyStretch(0);
+      head.style.height = head.getBoundingClientRect().height + "px";
+    }
+    function applyStretch(extra) {
+      lines.forEach((l, li) => {
+        const w = Math.min(150, restW[li] + extra);
+        l.style.fontStretch = w + "%";
+        l.style.fontSize = (avail / widthAt(li, w) * 100 * .995) + "px";
+      });
+    }
+
+    /* ── Load sequence: the headline "downloads" ── */
+    const status = $("#status");
+    const finalStatus = status.textContent;
+    function boot() {
+      if (reduce) { hero.classList.add("is-loaded"); return; }
+      lines.forEach(l => { l.style.setProperty("--p", "0%"); l.style.setProperty("--head", "1"); });
+      const dur = 1500, t0 = performance.now();
+      let shown = 0;
+      (function tick(now) {
+        const t = Math.min(1, (now - t0) / dur);
+        // chunky, download-like progress
+        const target = Math.floor((1 - Math.pow(1 - t, 2.2)) * 100);
+        if (target > shown && (Math.random() < .55 || t === 1)) shown = target;
+        lines.forEach((l, i) => {
+          const local = Math.min(1, Math.max(0, (shown / 100 - i * .42) / .58));
+          l.style.setProperty("--p", (local * 100).toFixed(1) + "%");
+          if (local >= 1) l.style.setProperty("--head", "0");
+        });
+        status.innerHTML = `Downloading the dancefloor <span class="pct">${shown}%</span>`;
+        if (t < 1 || shown < 100) requestAnimationFrame(tick);
+        else {
+          lines.forEach(l => { l.style.setProperty("--p", "100%"); l.style.setProperty("--head", "0"); });
+          setTimeout(() => { status.textContent = finalStatus; hero.classList.add("is-loaded"); beatBtn.classList.add("nudge"); }, 250);
+        }
+      })(t0);
+    }
+
+    /* ── Loop ── */
+    let heroOn = true, lastY = scrollY, last = performance.now();
+    new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; }).observe(hero);
+    const samplesPerSec = 132 / 60 * SPB;
+    function frame(now) {
+      const dt = Math.min(64, now - last); last = now;
+      const dy = scrollY - lastY; lastY = scrollY;
+      if (beatOn) playPos = beatPos();
+      else if (heroOn) {
+        if (!reduce) playPos += samplesPerSec * dt / 1000;
+        playPos += dy * .5;
+      }
+      if (heroOn) {
+        drawWave();
+        const ki = ((Math.floor(playPos) % N) + N) % N;
+        hero.style.setProperty("--kick", reduce ? 0 : Math.max(0, (low[ki] - .4) / .6).toFixed(3));
+        if (!reduce && innerWidth >= 700 && restW.length) {
+          vel += (Math.abs(dy) / Math.max(1, dt) - vel) * .12;
+          const extra = Math.min(60, vel * 28);
+          if (extra > .3 || head.dataset.str === "1") { applyStretch(extra); head.dataset.str = extra > .3 ? "1" : "0"; }
+        }
+      }
+      updateStrip();
+      spinJog(dt);
+      requestAnimationFrame(frame);
+    }
+
+    /* ── Jog wheel: spins while the set plays, draggable ── */
+    const jog = $("#jog"), platter = $("#platter");
+    let angle = 0, playing = false, dragging = false, lastA = 0;
+    function spinJog(dt) {
+      if ((playing || beatOn) && !dragging && !reduce) angle += dt * .2; // ~33 rpm
+      platter.style.setProperty("--rot", angle + "deg");
+    }
+    const angOf = e => { const r = jog.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
+    jog.addEventListener("pointerdown", e => { dragging = true; lastA = angOf(e); jog.setPointerCapture(e.pointerId); });
+    jog.addEventListener("pointermove", e => { if (!dragging) return; let a = angOf(e), d = a - lastA; if (d > 180) d -= 360; if (d < -180) d += 360; angle += d; lastA = a; });
+    ["pointerup", "pointercancel"].forEach(ev => jog.addEventListener(ev, () => dragging = false));
+
+    $("#load-player").addEventListener("click", function () {
+      const slot = $("#player-slot");
+      if (slot.firstChild) return;
+      const f = document.createElement("iframe");
+      f.title = "SoundCloud player: CTRL + J Live at The Wiltern, Ivy Queen Afterparty";
+      f.allow = "autoplay; encrypted-media";
+      f.src = "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2448544902&color=%23ff9b21&auto_play=true&show_artwork=false&visual=false";
+      slot.appendChild(f);
+      this.disabled = true; this.lastChild.textContent = "Player loaded";
+      const s = document.createElement("script");
+      s.src = "https://w.soundcloud.com/player/api.js";
+      s.onload = () => {
+        const w = window.SC && SC.Widget(f);
+        if (!w) return;
+        const set = on => { playing = on; jog.classList.toggle("is-playing", on); if (on && beatOn) stopBeat(); };
+        w.bind(SC.Widget.Events.PLAY, () => set(true));
+        w.bind(SC.Widget.Events.PAUSE, () => set(false));
+        w.bind(SC.Widget.Events.FINISH, () => set(false));
+      };
+      document.head.appendChild(s);
+    });
+
+    /* ── Playlist artwork follows the cursor ── */
+    const art = $("#art-float");
+    $$("#playlist tr[data-art]").forEach(tr => {
+      tr.addEventListener("pointerenter", () => art.classList.add("on"));
+      tr.addEventListener("pointerleave", () => art.classList.remove("on"));
+      tr.addEventListener("pointermove", e => { art.style.left = (e.clientX + 150) + "px"; art.style.top = e.clientY + "px"; });
+    });
+
+    /* ── Series sequencer: 24 episodes ── */
+    const seq = $("#seq"), seqLabel = $("#seq-label");
+    for (let n = 1; n <= 24; n++) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "step" + (n === 1 ? " next" : ""); b.textContent = n;
+      b.setAttribute("aria-label", `Episode ${n}, guest to be announced`);
+      const show = () => { seqLabel.innerHTML = n === 1 ? "<b>Episode 1</b> is up next" : `<b>Episode ${n}</b> guest to be announced`; };
+      b.addEventListener("mouseenter", show); b.addEventListener("focus", show); b.addEventListener("click", show);
+      seq.appendChild(b);
+    }
+    seq.addEventListener("mouseleave", () => { seqLabel.innerHTML = "<b>Episode 1</b> is up next"; });
+    if (!reduce) {
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return; io.disconnect();
+        const steps = $$(".step", seq);
+        steps.forEach((s, i) => {
+          setTimeout(() => s.classList.add("lit"), i * 55);
+          setTimeout(() => s.classList.remove("lit"), i * 55 + 260);
+        });
+      }, { threshold: .6 });
+      io.observe(seq);
+    }
+
+    /* ── The beat: a synthesized 2-step loop at 132 BPM, locked to the waveform ── */
+    const beatBtn = $("#beat-btn");
+    const STEP = 60 / 132 / 4;            // one 16th note, seconds
+    const SWING = STEP * .17;             // UKG shuffle on the off-16ths
+    let actx, master, noise, beatOn = false, timer = null, nextStep = 0, nextTime = 0, anchorStep = 0, anchorTime = 0;
+    function initAudio() {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = actx.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = .003; comp.release.value = .15;
+      master = actx.createGain(); master.gain.value = .75;
+      master.connect(comp); comp.connect(actx.destination);
+      noise = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
+      const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const env = (g, t, peak, a, r) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + r); };
+    function voice(type, f, t, dur, peak, fil) {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      let out = o;
+      if (fil) { const bq = actx.createBiquadFilter(); Object.assign(bq, {}); bq.type = fil.type; bq.frequency.setValueAtTime(fil.f, t); if (fil.to) bq.frequency.exponentialRampToValueAtTime(fil.to, t + dur); bq.Q.value = fil.q || 1; o.connect(bq); out = bq; }
+      out.connect(g); g.connect(master); env(g, t, peak, .004, dur);
+      o.start(t); o.stop(t + dur + .05);
+      return o;
+    }
+    function hiss(t, dur, peak, type, f, q) {
+      const src = actx.createBufferSource(), bq = actx.createBiquadFilter(), g = actx.createGain();
+      src.buffer = noise; bq.type = type; bq.frequency.value = f; bq.Q.value = q || .7;
+      src.connect(bq); bq.connect(g); g.connect(master); env(g, t, peak, .002, dur);
+      src.start(t, Math.random() * .5); src.stop(t + dur + .05);
+    }
+    const kick  = t => { const o = voice("sine", 150, t, .38, .95); o.frequency.exponentialRampToValueAtTime(44, t + .11); };
+    const snare = t => { hiss(t, .17, .45, "bandpass", 1900, .8); voice("triangle", 205, t, .09, .25); };
+    const hat   = (t, open) => hiss(t, open ? .13 : .035, open ? .13 : .09, "highpass", 7800);
+    const bass  = (t, f, len) => { voice("sawtooth", f, t, len, .34, { type: "lowpass", f: 900, to: 160, q: 7 }); voice("sine", f, t, len, .3); };
+    const stab  = (t, len) => [174.6, 207.7, 261.6, 311.1].forEach((f, i) => voice("square", f * (1 + (i - 1.5) * .002), t, len, .045, { type: "lowpass", f: 1700, to: 500, q: 2 }));
+    // F minor 2-step bassline, two-bar phrase: [step, freq, length in steps]
+    const F1 = 43.65, Ab1 = 51.91, C2 = 65.41, Eb2 = 77.78, F2 = 87.31;
+    const LINE = [[[0, F1, 3], [3, F2, 1], [6, F1, 2], [10, Ab1, 3], [14, C2, 2]], [[0, F1, 3], [3, F2, 1], [6, Eb2, 2], [10, C2, 3], [13, Ab1, 3]]];
+    function scheduleStep(k, t) {
+      const st = k % 16, bar = Math.floor(k / 16) % BARS, phrase = bar % 16;
+      const intro = bar < 8, breakdown = !intro && phrase >= 8 && phrase < 12, build = !intro && phrase >= 12;
+      if (st % 2) t += SWING;
+      const kicks = breakdown ? [] : build ? [0, 8] : [0, 10];
+      if (kicks.includes(st)) kick(t);
+      if (!breakdown && (st === 4 || st === 12)) snare(t);
+      if (st % 4 === 2) hat(t, !intro);
+      if (st % 4 === 3 && !intro) hat(t, false);
+      if (build && phrase === 15 && st >= 8) snare(t);              // fill into the drop
+      if (!intro && !breakdown) LINE[bar % 2].forEach(([s0, f, len]) => { if (s0 === st) bass(t, f, len * STEP); });
+      if (breakdown && st === 0) stab(t, STEP * 14);
+      if (!intro && !breakdown && (st === 6 || st === 14)) stab(t, STEP * 1.5);
+    }
+    function pump() {
+      while (nextTime < actx.currentTime + .12) { scheduleStep(nextStep, nextTime); nextStep++; nextTime += STEP; }
+    }
+    // the waveform playhead follows the audio clock (4 waveform samples per 16th)
+    const beatPos = () => (anchorStep + (actx.currentTime - (actx.outputLatency || 0) - anchorTime) / STEP) * (SPB / 4);
+    function startBeat() {
+      if (!actx) initAudio();
+      actx.resume();
+      const startBar = Math.floor(playPos / SPBAR);
+      nextStep = anchorStep = startBar * 16;
+      nextTime = anchorTime = actx.currentTime + .06;
+      master.gain.setValueAtTime(.75, actx.currentTime);
+      timer = setInterval(pump, 25); pump();
+      beatOn = true;
+      beatBtn.setAttribute("aria-pressed", "true");
+      beatBtn.querySelector(".lbl").textContent = "Stop the beat";
+      beatBtn.setAttribute("aria-label", "Stop the beat");
+    }
+    function stopBeat() {
+      clearInterval(timer); timer = null; beatOn = false;
+      if (actx) master.gain.setTargetAtTime(0.0001, actx.currentTime, .03);
+      beatBtn.setAttribute("aria-pressed", "false");
+      beatBtn.querySelector(".lbl").textContent = "Play the beat";
+      beatBtn.setAttribute("aria-label", "Play the 132 BPM beat");
+    }
+    beatBtn.addEventListener("click", () => beatOn ? stopBeat() : startBeat());
+    document.addEventListener("visibilitychange", () => { if (document.hidden && beatOn) stopBeat(); });
+
+    // hot cues fire an airhorn while the beat is on
+    function airhorn() {
+      if (!actx) return;
+      const t0 = actx.currentTime + .01;
+      [[0, .11], [.15, .07], [.26, .07], [.37, .55]].forEach(([at, len]) => {
+        [466, 470, 698].forEach(f => {
+          const o = voice("sawtooth", f, t0 + at, len, .09, { type: "bandpass", f: 1400, q: .9 });
+          if (len > .3) o.frequency.linearRampToValueAtTime(f * .94, t0 + at + len);
+        });
+      });
+    }
+    cueBtns.forEach(b => b.addEventListener("click", () => { if (beatOn) airhorn(); }));
+
+    /* ── Init ── */
+    function layout() { sizeWave(); drawOverview(); fitHeadline(); drawWave(); updateStrip(); }
+    measure(); layout();
+    let ro; addEventListener("resize", () => { clearTimeout(ro); ro = setTimeout(layout, 120); });
+    let booted = false;
+    const go = () => { if (booted) return; booted = true; measure(); layout(); boot(); requestAnimationFrame(frame); };
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(go); setTimeout(go, 1500); } else go();
+    addEventListener("load", () => { placeCues(); });
+  })();
+  </script>
+</body>
+</html>
