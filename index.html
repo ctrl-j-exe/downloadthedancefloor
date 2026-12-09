@@ -169,25 +169,29 @@
     }
     .hero-photo {
       position: absolute; z-index: 0; top: 0; right: 0; bottom: 0;
-      width: min(64%, 980px);
+      width: min(62%, 980px);
+      margin: 0;
       pointer-events: none;
       background: radial-gradient(ellipse at 58% 42%, rgba(42,92,255,.75), rgba(42,92,255,.12) 55%, transparent 75%);
       overflow: hidden;
     }
+    /* crop: CTRL + J sits at ~22% across / 27% down in the photo; pin that point to the panel's centre */
     .hero-photo img {
-      width: 100%; height: 100%;
-      object-fit: cover; object-position: 45% 30%;
-      filter: grayscale(1) contrast(1.3) brightness(calc(.7 + var(--kick, 0) * .55));
+      position: absolute; top: -2%; left: 52%;
+      height: 112%; width: auto; max-width: none;
+      transform: translateX(-22%) scale(calc(1.02 + var(--kick, 0) * .03));
+      transform-origin: 22% 28%;
+      filter: grayscale(1) contrast(1.15) brightness(calc(.9 + var(--kick, 0) * .45));
       mix-blend-mode: screen;
-      opacity: .62;
-      transform: scale(calc(1.03 + var(--kick, 0) * .03));
-      transform-origin: 50% 40%;
+      opacity: .9;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%);
+              mask-image: linear-gradient(90deg, transparent 0, #000 12%);
     }
     .hero-photo::after {
       content: ""; position: absolute; inset: 0;
       background:
-        linear-gradient(90deg, #000 0%, rgba(0,0,0,.55) 22%, rgba(0,0,0,0) 55%),
-        linear-gradient(180deg, rgba(0,0,0,.7) 0%, transparent 28%, transparent 55%, rgba(0,0,0,.85) 82%, #000 100%);
+        linear-gradient(90deg, #000 0%, rgba(0,0,0,0) 22%),
+        linear-gradient(180deg, rgba(0,0,0,.55) 0%, transparent 18%, transparent 62%, rgba(0,0,0,.8) 85%, #000 100%);
     }
     .hero > :not(.hero-photo) { position: relative; z-index: 1; }
 
@@ -488,7 +492,7 @@
       .beat-btn { height: 2rem; padding: 0 .7rem; }
       .beat-btn .lbl { display: none; }
       .hero-photo { width: 100%; }
-      .hero-photo img { opacity: .42; }
+      .hero-photo img { opacity: .6; left: 50%; }
       .readout { display: none; }
       .seq { grid-template-columns: repeat(6, 1fr); }
       .playlist thead { display: none; }
